@@ -27,6 +27,9 @@ button:disabled{opacity:.45;cursor:default}
 form{background:#fff9;border-radius:16px;padding:12px;display:grid;gap:8px}
 input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid #0002;border-radius:10px;padding:9px}
 textarea{resize:vertical}
+.centro.abrir{margin:0}
+[hidden]{display:none!important}
+.enlace{background:none;color:inherit;padding:4px;text-decoration:underline}
 #notas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
 .nota{background:#ffe87a;padding:20px 12px 10px;box-shadow:0 6px 9px #0003;transform:rotate(-2deg);overflow-wrap:anywhere;position:relative}
 .nota:nth-child(3n+2){background:#ffc4d6;transform:rotate(2deg)}
@@ -50,10 +53,12 @@ textarea{resize:vertical}
     </div>
   </div>
   <div class="centro"><button id="arrancar" disabled>Cargando…</button></div>
-  <form id="form">
+  <div class="centro abrir"><button id="abrir" type="button" aria-controls="form" aria-expanded="false">📝 Nuevo post-it</button></div>
+  <form id="form" hidden>
     <input id="nombre" placeholder="Tu nombre" maxlength="30" required>
     <textarea id="texto" placeholder="Déjale un mensajito…" rows="2" maxlength="200" required></textarea>
     <button id="pegar">Pegar post-it</button>
+    <button id="cancelar" type="button" class="enlace">Cancelar</button>
   </form>
   <p id="estado" role="status"></p>
   <div id="notas"></div>
@@ -146,13 +151,22 @@ $("arrancar").onclick = async () => {
   ocupado = false; pintar();
 };
 
+function mostrarForm(abierto) {
+  $("form").hidden = !abierto;
+  $("abrir").hidden = abierto;
+  $("abrir").setAttribute("aria-expanded", abierto);
+  if (abierto) $($("nombre").value ? "texto" : "nombre").focus();
+}
+$("abrir").onclick = () => mostrarForm(true);
+$("cancelar").onclick = () => mostrarForm(false);
+
 $("form").onsubmit = async e => {
   e.preventDefault();
   const nombre = $("nombre").value.trim(), texto = $("texto").value.trim();
   if (!nombre || !texto) return;
   guardar("nombre", nombre);
   $("pegar").disabled = true;
-  if (await sincronizar("nota", { nombre, texto })) $("texto").value = "";
+  if (await sincronizar("nota", { nombre, texto })) { $("texto").value = ""; mostrarForm(false); }
   $("pegar").disabled = false;
 };
 
