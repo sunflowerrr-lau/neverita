@@ -54,6 +54,14 @@ textarea{resize:vertical}
 .nota p{margin:0 0 8px;font-size:1.45rem;line-height:1.15;white-space:pre-wrap;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden}
 .nota small{display:block;text-align:right;opacity:.75}
 #estado{text-align:center;font-size:.85rem;min-height:1.2em;margin:14px 0 0;color:#fbeed3}
+dialog{width:min(420px,92vw);max-height:80vh;overflow-y:auto;border:4px solid #5c8f84;border-radius:20px;background:#f4e3c1;color:#2b1a10;padding:16px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 14px;text-align:center;font-size:2rem}
+#lista{display:grid;gap:14px;margin-bottom:14px}
+#lista .nota{transform:none}
+#lista p{display:block}
+dialog form{background:none;padding:0;justify-items:center}
+dialog form button{background:#2b1a10;color:#fff}
 @media(min-width:900px){
  .armarios,.luces{width:calc(50% - 220px)}
  .armarios{height:230px}
@@ -103,6 +111,12 @@ textarea{resize:vertical}
   </form>
   <p id="estado" role="status"></p>
   <div id="notas"></div>
+  <div class="centro"><button id="ver" type="button" hidden>📚 Post-its antiguos</button></div>
+  <dialog id="antiguos" aria-labelledby="tit">
+    <h2 id="tit" class="mano">Post-its antiguos</h2>
+    <div id="lista"></div>
+    <form method="dialog"><button>Cerrar</button></form>
+  </dialog>
 </main>
 </div>
 <script>
@@ -159,13 +173,16 @@ function pintar() {
   b.disabled = !listo || ocupado || h > hoy();
   b.textContent = !listo ? "Cargando…" : h > hoy() ? "Vuelve mañana 💤" : "Arrancar día";
 
-  $("notas").replaceChildren(...datos.notas.slice(0, 2).map(n => {
+  const crear = n => {
     const nota = document.createElement("div"); nota.className = "nota mano";
     const p = document.createElement("p"); p.textContent = n.texto;
     const s = document.createElement("small");
     s.textContent = n.nombre + " · " + new Date(n.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
     nota.append(p, s); return nota;
-  }));
+  };
+  $("notas").replaceChildren(...datos.notas.slice(0, 2).map(crear));
+  $("lista").replaceChildren(...datos.notas.slice(2).map(crear));
+  $("ver").hidden = datos.notas.length <= 2;
 }
 
 async function sincronizar(accion = "leer", extra) {
@@ -201,6 +218,8 @@ function mostrarForm(abierto) {
 }
 $("abrir").onclick = () => mostrarForm(true);
 $("cancelar").onclick = () => mostrarForm(false);
+
+$("ver").onclick = () => $("antiguos").showModal();
 
 $("form").onsubmit = async e => {
   e.preventDefault();
