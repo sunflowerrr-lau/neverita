@@ -8,40 +8,78 @@
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;padding:20px 14px;background:#f3d9c9;font-family:system-ui,sans-serif;color:#33302d}
-.nevera{max-width:460px;margin:auto;background:linear-gradient(100deg,#dff1ea,#f6fffb 30%,#cfe6de);border-radius:34px;padding:24px 20px 34px;box-shadow:0 18px 40px #0003,inset 0 0 0 4px #fff8;position:relative}
-.asa{position:absolute;right:12px;top:90px;width:12px;height:130px;border-radius:8px;background:linear-gradient(90deg,#999,#eee,#999)}
+[hidden]{display:none!important}
+body{margin:0;font-family:system-ui,sans-serif;color:#2b1a10;background:#7d4436}
+.cocina{position:relative;overflow:hidden;min-height:100vh;display:flex;flex-direction:column;padding:128px 30px 54px;background-color:#7d4436;background-image:linear-gradient(#ffffff26 2px,transparent 2px),linear-gradient(90deg,#ffffff26 2px,transparent 2px);background-size:48px 48px}
+.cocina>div:not(.nevera){position:absolute;pointer-events:none}
+.armarios{display:flex;top:0;left:0;width:100%;height:110px}
+.armarios i{flex:1 1 0;background:#70390A;border:6px solid #4f2705;border-radius:6px;position:relative}
+.armarios i::after{content:"";position:absolute;right:12px;bottom:10px;width:10px;height:24px;border-radius:5px;background:#d9a441}
+.armarios i:nth-child(n+4){display:none}
+.armarios.der{display:none}
+.luces{left:0;width:100%;top:108px;height:34px}
+.luces::before,.luces::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22130%22%20height%3D%2234%22%3E%3Cpath%20d%3D%22M0%203Q65%2029%20130%203%22%20fill%3D%22none%22%20stroke%3D%22%231d120a%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2211%22%20fill%3D%22%23ffd36b%22%20opacity%3D%22.3%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225%22%20fill%3D%22%23ffe9a8%22/%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%2222%22%20r%3D%2211%22%20fill%3D%22%23ffd36b%22%20opacity%3D%22.3%22/%3E%3Ccircle%20cx%3D%2281%22%20cy%3D%2222%22%20r%3D%225%22%20fill%3D%22%23ffe9a8%22/%3E%3C/svg%3E") repeat-x}
+.luces::after{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22130%22%20height%3D%2234%22%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2222%22%20r%3D%2211%22%20fill%3D%22%23ffd36b%22%20opacity%3D%22.3%22/%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2222%22%20r%3D%225%22%20fill%3D%22%23ffe9a8%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2216%22%20r%3D%2211%22%20fill%3D%22%23ffd36b%22%20opacity%3D%22.3%22/%3E%3Ccircle%20cx%3D%22114%22%20cy%3D%2216%22%20r%3D%225%22%20fill%3D%22%23ffe9a8%22/%3E%3C/svg%3E");animation:brillo 1.8s ease-in-out infinite alternate}
+.luces.der{display:none}
+@keyframes brillo{from{opacity:.4}}
+.suelo{left:0;bottom:0;width:100%;height:70px;background:repeating-linear-gradient(90deg,#4a2c1a 0 76px,#35200f 76px 78px)}
+.bajos{bottom:70px;width:40px;height:200px;background:#70390A;border:6px solid #4f2705;border-top:18px solid #2b1a10}
+.bajos.izq{left:0}.bajos.der{right:0}
+.deco{display:none}
+.nevera{position:relative;width:100%;max-width:400px;margin:0 auto;flex:1;min-height:650px;background:linear-gradient(100deg,#2f5d55,#3f756b 30%,#24483f);border:4px solid #5c8f84;border-radius:34px 34px 14px 14px;padding:14px 18px 30px;box-shadow:0 14px 28px #0006}
+.asa{position:absolute;right:8px;top:100px;width:10px;height:120px;border-radius:5px;background:linear-gradient(90deg,#999,#eee,#999)}
 h1,.mano{font-family:Caveat,cursive}
-h1{text-align:center;margin:0 0 18px;font-size:2.3rem}
-.iman{width:24px;height:24px;border-radius:50%;background:#e0524d;box-shadow:0 3px 5px #0005,inset -4px -4px 6px #0003;margin:0 auto -12px;position:relative;z-index:3}
-.taco{width:230px;margin:auto;position:relative;filter:drop-shadow(0 8px 6px #0003)}
+h1{text-align:center;margin:0 0 30px;padding-bottom:10px;font-size:2.3rem;color:#fbeed3;border-bottom:4px solid #1b3731}
+.iman{width:24px;height:24px;border-radius:50%;background:#b5323b;box-shadow:0 3px 5px #0005,inset -4px -4px 6px #0003;margin:0 auto -12px;position:relative;z-index:3}
+.taco{width:200px;margin:auto;position:relative;filter:drop-shadow(0 8px 6px #0005)}
 .hoja{background:#fffdf8;text-align:center;border-radius:6px;overflow:hidden;position:relative;z-index:1}
-.mes{background:#e0524d;color:#fff;padding:14px 8px 8px;text-transform:uppercase;letter-spacing:2px;font-size:.85rem}
-.dia{font-size:5rem;font-weight:800;line-height:1.1}
-.faltan{padding:4px 8px 16px;font-size:1.6rem}
+.mes{background:#8e2430;color:#fff;padding:16px 6px 8px;text-transform:uppercase;letter-spacing:2px;font-size:.75rem}
+.dia{font-size:4.3rem;font-weight:800;line-height:1.1}
+.faltan{padding:0 8px 12px;font-size:1.65rem}
 .arrancada{position:absolute;inset:0;z-index:2;pointer-events:none;animation:caer .9s ease-in forwards}
 @keyframes caer{to{transform:translate(50px,320px) rotate(28deg);opacity:0}}
-button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:10px 20px;background:#33302d;color:#fff}
-button:disabled{opacity:.45;cursor:default}
-.centro{text-align:center;margin:14px 0 24px}
-form{background:#fff9;border-radius:16px;padding:12px;display:grid;gap:8px}
-input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid #0002;border-radius:10px;padding:9px}
-textarea{resize:vertical}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:10px 24px;background:#f4e3c1;color:#2b1a10}
+button:disabled{opacity:.6;cursor:default}
+.centro{text-align:center;margin:16px 0}
 .centro.abrir{margin:0}
-[hidden]{display:none!important}
-.enlace{background:none;color:inherit;padding:4px;text-decoration:underline}
+form{background:#f4e3c1;border-radius:16px;padding:12px;display:grid;gap:8px}
+input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid #0003;border-radius:10px;padding:9px;background:#fffdf8}
+textarea{resize:vertical}
+#pegar{background:#2b1a10;color:#fff}
+.enlace{background:none;padding:4px;text-decoration:underline}
 #notas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
-.nota{background:#ffe87a;padding:20px 12px 10px;box-shadow:0 6px 9px #0003;transform:rotate(-2deg);overflow-wrap:anywhere;position:relative}
-.nota:nth-child(3n+2){background:#ffc4d6;transform:rotate(2deg)}
-.nota:nth-child(3n){background:#bfe3ff;transform:rotate(-1deg)}
+.nota{background:#e9b949;padding:20px 12px 10px;box-shadow:0 6px 9px #0005;transform:rotate(-3deg);overflow-wrap:anywhere}
+.nota:nth-child(3n+2){background:#e58fa6;transform:rotate(3deg)}
+.nota:nth-child(3n){background:#9fc4d8;transform:rotate(-1deg)}
 .nota p{margin:0 0 8px;font-size:1.45rem;line-height:1.15;white-space:pre-wrap}
-.nota small{display:block;text-align:right;opacity:.65}
-#estado{text-align:center;font-size:.85rem;min-height:1.2em;margin:14px 0 0}
-@media(prefers-reduced-motion:reduce){.arrancada{display:none}}
+.nota small{display:block;text-align:right;opacity:.75}
+#estado{text-align:center;font-size:.85rem;min-height:1.2em;margin:14px 0 0;color:#fbeed3}
+@media(min-width:900px){
+ .armarios,.luces{width:calc(50% - 220px)}
+ .armarios{height:230px}
+ .armarios i:nth-child(n+4){display:block}
+ .armarios i:nth-child(n+3){display:none}
+ .armarios.der{display:flex;left:auto;right:0}
+ .luces{top:228px}
+ .luces.der{display:block;left:auto;right:0}
+ .bajos{width:calc(50% - 210px);background:repeating-linear-gradient(90deg,#4f2705 0 6px,transparent 6px 90px,#d9a441 90px 140px,transparent 140px 184px,#4f2705 184px 190px) 0 20px/190px 10px no-repeat,#70390A}
+ .bajos{background:repeating-linear-gradient(90deg,#4f2705 0 6px,#70390A 6px 184px,#4f2705 184px 190px)}
+ .bajos::after{content:"";position:absolute;inset:18px 0 auto;height:10px;background:repeating-linear-gradient(90deg,transparent 0 70px,#d9a441 70px 120px,transparent 120px 190px)}
+}
+@media(min-width:1100px){
+ .deco{display:block;left:50%;top:0;bottom:0;width:0}
+ .deco b{position:absolute}
+}
+@media(prefers-reduced-motion:reduce){.arrancada{display:none}.luces::after{animation:none}}
 </style>
 </head>
 <body>
-<main class="nevera">
+<div class="cocina">
+  <div class="armarios izq"><i></i><i></i><i></i><i></i></div><div class="armarios der"><i></i><i></i></div>
+  <div class="luces izq"></div><div class="luces der"></div>
+  <div class="deco"><b style="left:-540px;top:285px;width:230px;height:190px;background:linear-gradient(#3b3a78,#c2607a 60%,#f2a65a);border:10px solid #f4e3c1;border-radius:8px"></b><b style="left:-430px;top:295px;width:8px;height:170px;background:#f4e3c1"></b><b style="left:-560px;top:270px;width:65px;height:230px;background:repeating-linear-gradient(90deg,#a8233a 0 14px,#7e1529 14px 24px);border-radius:0 0 40px 6px"></b><b style="left:-355px;top:270px;width:65px;height:230px;background:repeating-linear-gradient(90deg,#a8233a 0 14px,#7e1529 14px 24px);border-radius:0 0 6px 40px"></b><b style="left:-560px;top:268px;width:270px;height:34px;background:repeating-linear-gradient(90deg,#d9a441 0 22px,#1f6f73 22px 44px);border-radius:6px 6px 18px 18px"></b><b style="left:-566px;top:262px;width:282px;height:8px;background:#2b1a10"></b><b style="left:-560px;top:410px;width:54px;height:12px;background:#d9a441;border-radius:6px"></b><b style="left:-344px;top:410px;width:54px;height:12px;background:#d9a441;border-radius:6px"></b><b style="left:-285px;bottom:319px;width:60px;height:45px;background:#4f8a5b;border-radius:50%"></b><b style="left:-280px;bottom:274px;width:50px;height:50px;background:#c96f4a;border-radius:4px 4px 16px 16px"></b><b style="left:300px;bottom:274px;width:90px;height:65px;background:#b5323b;border-radius:40px 40px 14px 14px"></b><b style="left:380px;bottom:310px;width:40px;height:12px;background:#b5323b;transform:rotate(-30deg);border-radius:6px"></b><b style="left:330px;bottom:337px;width:30px;height:14px;background:#2b1a10;border-radius:8px"></b><b style="left:440px;top:330px;width:130px;height:12px;background:#2b1a10"></b><b style="left:455px;top:285px;width:34px;height:45px;background:#d9a441;border-radius:8px"></b><b style="left:505px;top:295px;width:44px;height:35px;background:#2f5d55;border-radius:8px"></b></div>
+  <div class="suelo"></div><div class="bajos izq"></div><div class="bajos der"></div>
+  <main class="nevera">
   <div class="asa"></div>
   <h1>Nuestra neverita</h1>
   <div class="iman"></div>
@@ -63,6 +101,7 @@ textarea{resize:vertical}
   <p id="estado" role="status"></p>
   <div id="notas"></div>
 </main>
+</div>
 <script>
 // ▼▼▼ PEGA AQUÍ LA URL DE TU APPS SCRIPT (termina en /exec) ▼▼▼
 const API_URL = "https://script.google.com/macros/s/AKfycbxG2cg16cNQVwLC6zefCKCjUOGWQDeH72jzLGgBs3Z5qpkfZ_xd-LgcUygOGW7Hmu4-/exec";
