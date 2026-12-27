@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nuestra neverita</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px 14px;background:#f3d9c9;font-family:system-ui,sans-serif;color:#33302d}
+.nevera{max-width:460px;margin:auto;background:linear-gradient(100deg,#dff1ea,#f6fffb 30%,#cfe6de);border-radius:34px;padding:24px 20px 34px;box-shadow:0 18px 40px #0003,inset 0 0 0 4px #fff8;position:relative}
+.asa{position:absolute;right:12px;top:90px;width:12px;height:130px;border-radius:8px;background:linear-gradient(90deg,#999,#eee,#999)}
+h1,.mano{font-family:Caveat,cursive}
+h1{text-align:center;margin:0 0 18px;font-size:2.3rem}
+.iman{width:24px;height:24px;border-radius:50%;background:#e0524d;box-shadow:0 3px 5px #0005,inset -4px -4px 6px #0003;margin:0 auto -12px;position:relative;z-index:3}
+.taco{width:230px;margin:auto;position:relative;filter:drop-shadow(0 8px 6px #0003)}
+.hoja{background:#fffdf8;text-align:center;border-radius:6px;overflow:hidden;position:relative;z-index:1}
+.mes{background:#e0524d;color:#fff;padding:14px 8px 8px;text-transform:uppercase;letter-spacing:2px;font-size:.85rem}
+.dia{font-size:5rem;font-weight:800;line-height:1.1}
+.faltan{padding:4px 8px 16px;font-size:1.6rem}
+.arrancada{position:absolute;inset:0;z-index:2;pointer-events:none;animation:caer .9s ease-in forwards}
+@keyframes caer{to{transform:translate(50px,320px) rotate(28deg);opacity:0}}
+button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:10px 20px;background:#33302d;color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.centro{text-align:center;margin:14px 0 24px}
+form{background:#fff9;border-radius:16px;padding:12px;display:grid;gap:8px}
+input,textarea{font:inherit;font-size:16px;width:100%;border:1px solid #0002;border-radius:10px;padding:9px}
+textarea{resize:vertical}
+#notas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.nota{background:#ffe87a;padding:20px 12px 10px;box-shadow:0 6px 9px #0003;transform:rotate(-2deg);overflow-wrap:anywhere;position:relative}
+.nota:nth-child(3n+2){background:#ffc4d6;transform:rotate(2deg)}
+.nota:nth-child(3n){background:#bfe3ff;transform:rotate(-1deg)}
+.nota p{margin:0 0 8px;font-size:1.45rem;line-height:1.15;white-space:pre-wrap}
+.nota small{display:block;text-align:right;opacity:.65}
+#estado{text-align:center;font-size:.85rem;min-height:1.2em;margin:14px 0 0}
+@media(prefers-reduced-motion:reduce){.arrancada{display:none}}
+</style>
+</head>
+<body>
+<main class="nevera">
+  <div class="asa"></div>
+  <h1>Nuestra neverita</h1>
+  <div class="iman"></div>
+  <div class="taco" id="taco">
+    <div class="hoja" id="hoja">
+      <div class="mes" id="mes"></div>
+      <div class="dia" id="dia"></div>
+      <div class="faltan mano" id="faltan"></div>
+    </div>
+  </div>
+  <div class="centro"><button id="arrancar" disabled>Cargando…</button></div>
+  <form id="form">
+    <input id="nombre" placeholder="Tu nombre" maxlength="30" required>
+    <textarea id="texto" placeholder="Déjale un mensajito…" rows="2" maxlength="200" required></textarea>
+    <button id="pegar">Pegar post-it</button>
+  </form>
+  <p id="estado" role="status"></p>
+  <div id="notas"></div>
+</main>
+<script>
+// ▼▼▼ PEGA AQUÍ LA URL DE TU APPS SCRIPT (termina en /exec) ▼▼▼
+const API_URL = "https://script.google.com/macros/s/AKfycbxG2cg16cNQVwLC6zefCKCjUOGWQDeH72jzLGgBs3Z5qpkfZ_xd-LgcUygOGW7Hmu4-/exec";
+// ▲▲▲ Si se queda vacía, funciona en modo prueba (solo en este dispositivo) ▲▲▲
+
+const META = "2027-03-18";      // el día que os veis
+const INICIO = "2026-12-27";    // la primera hoja del calendario
+
+const $ = id => document.getElementById(id);
+const leer = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const utc = s => Date.parse(s + "T00:00:00Z");
+const sumar = (s, n) => new Date(utc(s) + n * 864e5).toISOString().slice(0, 10);
+const hoy = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+
+let datos = { hoja: INICIO, notas: [] };
+let listo = false, ocupado = false, version = 0;
+let clave = leer("clave") || "";
+
+async function api(accion, extra = {}) {
+  if (!API_URL) {               // modo prueba
+    const d = JSON.parse(leer("prueba") || "null") || { hoja: INICIO, notas: [] };
+    if (accion === "arrancar" && d.hoja === extra.hoja) d.hoja = sumar(d.hoja, 1);
+    if (accion === "nota") d.notas.unshift({ nombre: extra.nombre, texto: extra.texto, fecha: Date.now() });
+    guardar("prueba", JSON.stringify(d));
+    return d;
+  }
+  if (!clave) {
+    clave = prompt("Contraseña de la neverita") || "";
+    if (!clave) throw new Error("Falta la contraseña. Recarga la página.");
+  }
+  const r = await fetch(API_URL, { method: "POST", body: JSON.stringify({ accion, clave, ...extra }) });
+  const d = await r.json();
+  if (d.error) {
+    if (d.error === "clave") { clave = ""; guardar("clave", ""); throw new Error("Contraseña incorrecta. Recarga la página."); }
+    throw new Error(d.error);
+  }
+  guardar("clave", clave);
+  return d;
+}
+
+function pintar() {
+  const h = datos.hoja < META ? datos.hoja : META;
+  const fecha = new Date(utc(h));
+  const f = o => fecha.toLocaleDateString("es-ES", { ...o, timeZone: "UTC" });
+  const quedan = Math.round((utc(META) - utc(h)) / 864e5);
+  $("mes").textContent = f({ weekday: "long" }) + " · " + f({ month: "long" });
+  $("dia").textContent = f({ day: "numeric" });
+  $("faltan").textContent = quedan === 0 ? "¡HOY NOS VEMOS! ❤️" : quedan === 1 ? "¡Mañana nos vemos!" : "Quedan " + quedan + " días";
+  const b = $("arrancar");
+  b.hidden = quedan === 0;
+  b.disabled = !listo || ocupado || h > hoy();
+  b.textContent = !listo ? "Cargando…" : h > hoy() ? "Vuelve mañana 💤" : "Arrancar día";
+
+  $("notas").replaceChildren(...datos.notas.map(n => {
+    const nota = document.createElement("div"); nota.className = "nota mano";
+    const p = document.createElement("p"); p.textContent = n.texto;
+    const s = document.createElement("small");
+    s.textContent = n.nombre + " · " + new Date(n.fecha).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+    nota.append(p, s); return nota;
+  }));
+}
+
+async function sincronizar(accion = "leer", extra) {
+  const v = accion === "leer" ? version : ++version;
+  try {
+    const d = await api(accion, extra);
+    if (v !== version) return true;   // llegó tarde, ya hay algo más nuevo
+    datos = d; listo = true;
+    $("estado").textContent = API_URL ? "" : "Modo prueba: todavía no está sincronizada.";
+    pintar(); return true;
+  } catch (e) {
+    $("estado").textContent = "No se pudo conectar. " + e.message;
+    return false;
+  }
+}
+
+$("arrancar").onclick = async () => {
+  const copia = $("hoja").cloneNode(true);
+  copia.classList.add("arrancada");
+  copia.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+  ocupado = true; pintar();
+  if (await sincronizar("arrancar", { hoja: datos.hoja })) {
+    $("taco").append(copia); setTimeout(() => copia.remove(), 1000);
+  }
+  ocupado = false; pintar();
+};
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const nombre = $("nombre").value.trim(), texto = $("texto").value.trim();
+  if (!nombre || !texto) return;
+  guardar("nombre", nombre);
+  $("pegar").disabled = true;
+  if (await sincronizar("nota", { nombre, texto })) $("texto").value = "";
+  $("pegar").disabled = false;
+};
+
+$("nombre").value = leer("nombre") || "";
+pintar();
+sincronizar();
+setInterval(() => { if (!document.hidden && (clave || !API_URL)) sincronizar(); }, 30000);
+</script>
+</body>
+</html>
